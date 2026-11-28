@@ -11,13 +11,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const place = [config.date.city, config.date.country].filter(Boolean).join(", ");
   const title = coupleLine(config);
   const description = [fullDate(config), place].filter(Boolean).join(" · ");
-  const image = `${publishedSite}/i/${slug}/carte`;
+  const image = `${publishedSite}/api/carte/${slug}`;
   return {
     title,
     description,
     openGraph: {
       title,
       description,
+      type: "website",
+      siteName: "Noces",
+      locale: "fr_FR",
       url: `${publishedSite}/i/${slug}`,
       images: [{ url: image, width: 1200, height: 630, type: "image/png", alt: title }],
     },
