@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 
 export function PrintBar() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const back = pathname.endsWith("/faire-part") ? pathname.replace(/\/faire-part$/, "") || "/" : "/";
 
   return (

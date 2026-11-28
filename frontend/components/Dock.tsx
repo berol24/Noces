@@ -10,7 +10,7 @@ import { useLocale } from "@/lib/locale";
 
 export function Dock() {
   const wedding = useWedding();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const audio = useAudio();
   const [copied, setCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);

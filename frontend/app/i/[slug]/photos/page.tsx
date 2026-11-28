@@ -5,5 +5,7 @@ import { Album } from "@/components/Album";
 
 export default function PhotosPage() {
   const params = useParams<{ slug: string }>();
-  return <Album slug={params.slug} />;
+  const slug = params?.slug;
+  if (!slug) return null;
+  return <Album slug={slug} />;
 }
