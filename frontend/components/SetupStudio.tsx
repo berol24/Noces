@@ -729,7 +729,7 @@ export function SetupStudio() {
                   <button className="line-btn" type="button" onClick={() => { setProfileName(account.name || ""); setProfileEmail(account.email); setEditingProfile(true); setError(""); }}>
                     Modifier le profil
                   </button>
-                  <button className="line-btn" type="button" onClick={() => { setStep(slug ? "fiche" : "design"); setProfileOpen(false); }}>
+                  <button className="line-btn" type="button" onClick={() => { setStep("fiche"); setProfileOpen(false); }}>
                     Modifier ma fiche
                   </button>
                   <button className="line-btn" type="button" onClick={logout}>Se déconnecter</button>
