@@ -9,7 +9,7 @@ import { applyColors, customPalette, paletteOf } from "@/lib/theme";
 import { blankWedding } from "@/lib/blank";
 import { PhotoPreview } from "@/components/PhotoPreview";
 import { musicTitle } from "@/lib/music-title";
-import { asTime, ceremonyQuery, coupleFullLine, coupleSlug, inviteUrl, mapUrl, shareMessage, shareTitle, slugify } from "@/lib/text";
+import { asTime, ceremonyQuery, coupleFullLine, coupleSlug, inviteUrl, mapUrl, shareMessage, shareStamp, shareTitle, slugify } from "@/lib/text";
 
 type Step = "compte" | "fiche";
 type Account = { email: string; name: string };
@@ -556,7 +556,7 @@ export function SetupStudio() {
   }
 
   function shareLinks() {
-    const url = inviteUrl(slug);
+    const url = inviteUrl(slug, shareStamp(draft));
     const title = shareTitle(draft);
     const text = shareMessage(draft, url);
     return {
@@ -568,7 +568,7 @@ export function SetupStudio() {
   }
 
   async function copyInvite() {
-    await navigator.clipboard.writeText(inviteUrl(slug));
+    await navigator.clipboard.writeText(inviteUrl(slug, shareStamp(draft)));
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   }
@@ -1258,7 +1258,7 @@ export function SetupStudio() {
               />
             </span>
           </label>
-          <p className="note">{inviteUrl(proposedSlug())}</p>
+          <p className="note">{inviteUrl(proposedSlug(), shareStamp(draft))}</p>
           <p className="note">Écrivez le message tel qu'il doit partir. L'aperçu change tout de suite. Enregistrer le conserve avec la fiche.</p>
           <label className="field">Message
             <textarea
@@ -1269,7 +1269,7 @@ export function SetupStudio() {
             />
           </label>
           <p className="kicker">Aperçu</p>
-          <pre className="share-preview">{shareMessage(draft, inviteUrl(proposedSlug()))}</pre>
+          <pre className="share-preview">{shareMessage(draft, inviteUrl(proposedSlug(), shareStamp(draft)))}</pre>
           <BlockSave on={dirty.share} />
 
           {message ? <p className="note">{message}</p> : null}

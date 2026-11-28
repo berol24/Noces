@@ -81,8 +81,13 @@ export function siteOrigin() {
   return publishedSite;
 }
 
-export function inviteUrl(slug: string) {
-  return `${siteOrigin()}/i/${slug}`;
+export function shareStamp(data: WeddingConfig = wedding) {
+  return (data.date.iso || "").slice(0, 10);
+}
+
+export function inviteUrl(slug: string, stamp = "") {
+  const base = `${siteOrigin()}/i/${slug}`;
+  return stamp ? `${base}?v=${encodeURIComponent(stamp)}` : base;
 }
 
 export function messageUrl(slug: string) {

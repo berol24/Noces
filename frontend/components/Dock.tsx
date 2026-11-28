@@ -5,7 +5,7 @@ import { useState } from "react";
 import { IconButton } from "@/components/art";
 import { useAudio } from "@/components/audio";
 import { useWedding } from "@/components/wedding-context";
-import { inviteUrl, shareMessage, shareTitle } from "@/lib/text";
+import { inviteUrl, shareMessage, shareStamp, shareTitle } from "@/lib/text";
 import { useLocale } from "@/lib/locale";
 
 export function Dock() {
@@ -17,7 +17,7 @@ export function Dock() {
 
   function shareLinks() {
     const slug = wedding.drive?.slug || pathname.match(/^\/i\/([^/]+)/)?.[1] || "";
-    const url = slug ? inviteUrl(slug) : window.location.href;
+    const url = slug ? inviteUrl(slug, shareStamp(wedding)) : window.location.href;
     const title = shareTitle(wedding);
     const text = shareMessage(wedding, url);
     return {

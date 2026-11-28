@@ -1,6 +1,6 @@
 import { InvitationView } from "@/components/InvitationView";
 import { loadPublicWedding } from "@/lib/public-wedding";
-import { coupleLine, fullDate, publishedSite } from "@/lib/text";
+import { coupleLine, fullDate, publishedSite, shareStamp } from "@/lib/text";
 import { paletteOf, rootThemeCss } from "@/lib/theme";
 import type { Metadata } from "next";
 
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const place = [config.date.city, config.date.country].filter(Boolean).join(", ");
   const title = coupleLine(config);
   const description = [fullDate(config), place].filter(Boolean).join(" · ");
-  const image = `${publishedSite}/api/carte/${slug}`;
+  const image = `${publishedSite}/api/carte/${slug}?v=${encodeURIComponent(shareStamp(config))}`;
   return {
     title,
     description,
