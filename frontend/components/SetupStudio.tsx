@@ -11,7 +11,7 @@ import { PhotoPreview } from "@/components/PhotoPreview";
 import { musicTitle } from "@/lib/music-title";
 import { asTime, ceremonyQuery, coupleFullLine, coupleSlug, inviteUrl, mapUrl, shareMessage, shareTitle, slugify } from "@/lib/text";
 
-type Step = "compte" | "design" | "fiche";
+type Step = "compte" | "fiche";
 type Account = { email: string; name: string };
 type Mode = "register" | "login" | "forgot";
 
@@ -198,7 +198,7 @@ export function SetupStudio() {
       const blank = blankWedding("classique");
       setDraft(blank);
       setBaseline({ draft: blank, day: "27", month: "6", year: "2026", time: "09:00", slug: coupleSlug(blank) });
-      setStep("design");
+      setStep("fiche");
     }
   }
 
@@ -580,7 +580,7 @@ export function SetupStudio() {
   function FileSlot({ id, onRemove }: { id: string; onRemove?: () => void }) {
     const slot = slots[id];
     if (!slot) return null;
-    return (
+  return (
       <div className="file-slot">
         {slot.progress !== null ? (
           <div className="album-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={slot.progress} aria-label="Envoi du fichier">
@@ -768,17 +768,17 @@ export function SetupStudio() {
         <>
           <p className="brand" aria-label="Noces">N<span className="brand-o">o<span className="brand-rings" aria-hidden="true" /></span>ces</p>
           <h1 className="names account-title">Créer l'invitation</h1>
-          <p className="prose">Le design se choisit au départ. La fiche est enregistrée pour votre compte.</p>
+          <p className="prose">Renseignez le mariage. La fiche est enregistrée pour votre compte.</p>
         </>
       )}
 
       {step === "compte" ? (
         <form onSubmit={submitAccount} className="setup-card account-card">
           {resetToken ? null : (
-            <div className="people">
-              <button type="button" aria-pressed={mode === "register"} onClick={() => setMode("register")}>Créer un compte</button>
-              <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")}>Se connecter</button>
-            </div>
+          <div className="people">
+            <button type="button" aria-pressed={mode === "register"} onClick={() => setMode("register")}>Créer un compte</button>
+            <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")}>Se connecter</button>
+          </div>
           )}
           {resetToken || mode === "forgot" ? (
             <>
@@ -800,17 +800,17 @@ export function SetupStudio() {
             </>
           ) : (
             <>
-              {mode === "register" ? (
-                <label className="field">Votre nom
-                  <input value={name} onChange={(event) => setName(event.target.value)} />
-                </label>
-              ) : null}
-              <label className="field">Email
-                <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
-              </label>
-              <label className="field">Mot de passe
+          {mode === "register" ? (
+            <label className="field">Votre nom
+              <input value={name} onChange={(event) => setName(event.target.value)} />
+            </label>
+          ) : null}
+          <label className="field">Email
+            <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+          </label>
+          <label className="field">Mot de passe
                 <PasswordInput value={password} autoComplete={mode === "register" ? "new-password" : "current-password"} onChange={setPassword} />
-              </label>
+          </label>
               {mode === "login" ? (
                 <button className="text-link" type="button" onClick={() => { setMode("forgot"); setError(""); setMessage(""); }}>
                   Mot de passe oublié
@@ -837,32 +837,8 @@ export function SetupStudio() {
         </form>
       ) : null}
 
-      {step === "design" ? (
-        <section>
-          <h2>Choisir le design</h2>
-          <div className="design-grid">
-            {designs.map((design) => (
-              <button
-                key={design.id}
-                type="button"
-                className={draft.designId === design.id ? "design-card on" : "design-card"}
-                onClick={() => chooseDesign(design.id)}
-              >
-                <strong>{design.name}</strong>
-                <span>{design.text}</span>
-              </button>
-            ))}
-          </div>
-          <BlockSave on={dirty.design} />
-          <button className="line-btn" type="button" onClick={() => setStep("fiche")}>Renseigner le mariage</button>
-        </section>
-      ) : null}
-
       {step === "fiche" ? (
         <section>
-          <button className="hint" type="button" onClick={() => setStep("design")} style={{ background: "none", border: 0, cursor: "pointer" }}>
-            Design : {designs.find((item) => item.id === draft.designId)?.name}
-          </button>
           <h2>Le couple</h2>
           <div className="setup-grid">
             <label className="field">Prénom de la mariée
@@ -956,29 +932,29 @@ export function SetupStudio() {
             const query = ceremonyQuery(ceremony, draft);
             return (
               <div className="setup-card" key={`ceremony-${index}`}>
-                <div className="setup-grid">
-                  <label className="field">Nom
-                    <input value={ceremony.title} onChange={(event) => updateCeremony(index, { title: event.target.value })} />
-                  </label>
-                  <label className="field">Heure
+              <div className="setup-grid">
+                <label className="field">Nom
+                  <input value={ceremony.title} onChange={(event) => updateCeremony(index, { title: event.target.value })} />
+                </label>
+                <label className="field">Heure
                     <TimeField allowEmpty value={asTime(ceremony.time)} onChange={(time) => updateCeremony(index, { time })} />
-                  </label>
-                  <label className="field">Lieu
-                    <input value={ceremony.venue} onChange={(event) => updateCeremony(index, { venue: event.target.value })} />
-                  </label>
-                  <label className="field">Adresse
-                    <input value={ceremony.address} onChange={(event) => updateCeremony(index, { address: event.target.value })} />
-                  </label>
-                </div>
+                </label>
+                <label className="field">Lieu
+                  <input value={ceremony.venue} onChange={(event) => updateCeremony(index, { venue: event.target.value })} />
+                </label>
+                <label className="field">Adresse
+                  <input value={ceremony.address} onChange={(event) => updateCeremony(index, { address: event.target.value })} />
+                </label>
+              </div>
                 <label className="field">Lien Google Maps, si vous en avez un
                   <input value={/^https?:\/\//i.test(ceremony.mapQuery) ? ceremony.mapQuery : ""} onChange={(event) => updateCeremony(index, { mapQuery: event.target.value })} />
-                </label>
+              </label>
                 {query ? (
                   <a className="map-link" href={mapUrl(query)} target="_blank" rel="noreferrer">Voir sur la carte</a>
                 ) : (
                   <p className="note">Indiquez l'adresse pour afficher la carte.</p>
                 )}
-              </div>
+            </div>
             );
           })}
           <button className="text-link" type="button" onClick={() => setDraft({ ...draft, ceremonies: [...draft.ceremonies, { title: "", time: "", venue: "", address: "", mapQuery: "" }] })}>
@@ -1102,10 +1078,26 @@ export function SetupStudio() {
           </button>
           <BlockSave on={dirty.program} />
 
+          <h2>Design</h2>
+          <div className="design-grid">
+            {designs.map((design) => (
+              <button
+                key={design.id}
+                type="button"
+                className={draft.designId === design.id ? "design-card on" : "design-card"}
+                onClick={() => chooseDesign(design.id)}
+              >
+                <strong>{design.name}</strong>
+                <span>{design.text}</span>
+              </button>
+            ))}
+          </div>
+          <BlockSave on={dirty.design} />
+
           <h2>Couleurs du site</h2>
           <p className="note">Ces palettes colorent toute l'invitation. Elles sont séparées des couleurs de tenue.</p>
           <div className="palette-grid">
-            {wedding.themes.map((theme) => (
+              {wedding.themes.map((theme) => (
               <button key={theme.id} type="button" className={draft.colorChoice === theme.id ? "on" : ""} onClick={() => pickPalette(theme.id)}>
                 <span style={{ background: theme.colors.accent }} />
                 {theme.name}
@@ -1115,13 +1107,13 @@ export function SetupStudio() {
           <div className="color-picks">
             <label className="field">Fond
               <input type="color" value={draft.colors.background} onChange={(event) => paintCustom({ background: event.target.value })} />
-            </label>
+          </label>
             <label className="field">Texte
               <input type="color" value={draft.colors.text} onChange={(event) => paintCustom({ text: event.target.value })} />
-            </label>
+          </label>
             <label className="field">Accent
               <input type="color" value={draft.colors.accent} onChange={(event) => paintCustom({ accent: event.target.value })} />
-            </label>
+          </label>
           </div>
           <BlockSave on={dirty.colors} />
 
@@ -1302,7 +1294,7 @@ export function SetupStudio() {
           {message ? <p className="note">{message}</p> : null}
           {slug ? (
             <>
-              <p className="prose">
+            <p className="prose">
                 Invitation : <a href={`/i/${proposedSlug()}`}>/i/{proposedSlug()}</a>
               </p>
               <p className="note">Ce lien ouvre seulement l'invitation. Personne n'entre dans votre compte.</p>
