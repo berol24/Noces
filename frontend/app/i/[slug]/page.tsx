@@ -1,6 +1,26 @@
 import { InvitationView } from "@/components/InvitationView";
 import { loadPublicWedding } from "@/lib/public-wedding";
+import { coupleLine, fullDate, publishedSite } from "@/lib/text";
 import { paletteOf, rootThemeCss } from "@/lib/theme";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const config = await loadPublicWedding(slug);
+  if (!config) return { title: "Noces" };
+  const place = [config.date.city, config.date.country].filter(Boolean).join(", ");
+  const title = coupleLine(config);
+  const description = [fullDate(config), place].filter(Boolean).join(" · ");
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: `${publishedSite}/i/${slug}`,
+    },
+  };
+}
 
 export default async function InvitationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

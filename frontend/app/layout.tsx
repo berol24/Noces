@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { wedding } from "@/wedding.config";
-import { siteUrl } from "@/lib/text";
+import { publishedSite, siteUrl } from "@/lib/text";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { ThemeSync } from "@/components/ThemeSync";
 import { shellColors, themeStyle } from "@/lib/theme";
@@ -19,7 +19,7 @@ const sans = Inter({
   variable: "--font-sans",
 });
 
-const url = siteUrl();
+const url = siteUrl() ?? new URL(publishedSite);
 
 export const viewport: Viewport = {
   width: "device-width",
