@@ -11,6 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const place = [config.date.city, config.date.country].filter(Boolean).join(", ");
   const title = coupleLine(config);
   const description = [fullDate(config), place].filter(Boolean).join(" · ");
+  const image = `${publishedSite}/i/${slug}/carte`;
   return {
     title,
     description,
@@ -18,6 +19,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title,
       description,
       url: `${publishedSite}/i/${slug}`,
+      images: [{ url: image, width: 1200, height: 630, type: "image/png", alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
     },
   };
 }
