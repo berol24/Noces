@@ -6,7 +6,7 @@ import { wedding } from "@/wedding.config";
 import { API, api, clearToken, driveFileUrl, ensureAccess, getToken, logoutSession, setSession, uploadFiles } from "@/lib/api";
 import { ButtonSpinner, PageLoader } from "@/components/Spinner";
 import { applyColors, customPalette, paletteOf } from "@/lib/theme";
-import { blankWedding, designs } from "@/lib/blank";
+import { blankWedding } from "@/lib/blank";
 import { PhotoPreview } from "@/components/PhotoPreview";
 import { musicTitle } from "@/lib/music-title";
 import { asTime, ceremonyQuery, coupleFullLine, coupleSlug, inviteUrl, mapUrl, shareMessage, shareTitle, slugify } from "@/lib/text";
@@ -352,10 +352,6 @@ export function SetupStudio() {
     }
   }
 
-  function chooseDesign(id: DesignId) {
-    setDraft((current) => ({ ...current, designId: id }));
-  }
-
   async function disconnectDrive() {
     setBusy(true);
     setError("");
@@ -643,7 +639,6 @@ export function SetupStudio() {
 
   const savedDraft = baseline?.draft;
   const dirty = {
-    design: changed(draft.designId, savedDraft?.designId),
     couple: changed({ couple: draft.couple, families: draft.families }, savedDraft && { couple: savedDraft.couple, families: savedDraft.families }),
     date: changed(
       { day: dayPart, month: monthPart, year: yearPart, time: timeValue, city: draft.date.city, country: draft.date.country },
@@ -694,13 +689,15 @@ export function SetupStudio() {
 
   return (
     <div className={step === "compte" ? "setup setup-account" : "setup"}>
-      <button className="profile-btn" type="button" aria-label="Profil" onClick={() => setProfileOpen((open) => !open)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M5.5 19c1.4-3 3.6-4.5 6.5-4.5s5.1 1.5 6.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        </svg>
-      </button>
-      {profileOpen ? (
+      {step === "compte" ? null : (
+        <button className="profile-btn" type="button" aria-label="Profil" onClick={() => setProfileOpen((open) => !open)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M5.5 19c1.4-3 3.6-4.5 6.5-4.5s5.1 1.5 6.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+        </button>
+      )}
+      {step !== "compte" && profileOpen ? (
         <div className="profile-panel">
           <button className="profile-close" type="button" aria-label="Fermer" onClick={() => { setProfileOpen(false); setEditingProfile(false); setError(""); }}>×</button>
           {account ? (
@@ -1077,22 +1074,6 @@ export function SetupStudio() {
             Ajouter une étape
           </button>
           <BlockSave on={dirty.program} />
-
-          <h2>Design</h2>
-          <div className="design-grid">
-            {designs.map((design) => (
-              <button
-                key={design.id}
-                type="button"
-                className={draft.designId === design.id ? "design-card on" : "design-card"}
-                onClick={() => chooseDesign(design.id)}
-              >
-                <strong>{design.name}</strong>
-                <span>{design.text}</span>
-              </button>
-            ))}
-          </div>
-          <BlockSave on={dirty.design} />
 
           <h2>Couleurs du site</h2>
           <p className="note">Ces palettes colorent toute l'invitation. Elles sont séparées des couleurs de tenue.</p>

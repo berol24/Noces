@@ -6,7 +6,7 @@ export function PageLoader({ account = false }: { account?: boolean }) {
           <i />
           <i />
         </div>
-        {account ? <p className="spin-wait">Chargement en cours… Merci de patienter.</p> : <span className="sr-only">Chargement</span>}
+        <p className="spin-wait">Chargement en cours… Merci de patienter.</p>
       </div>
     </div>
   );
