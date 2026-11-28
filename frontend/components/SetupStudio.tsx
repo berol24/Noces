@@ -1259,7 +1259,7 @@ export function SetupStudio() {
             </span>
           </label>
           <p className="note">{inviteUrl(proposedSlug(), shareStamp(draft))}</p>
-          <p className="note">Écrivez le message tel qu'il doit partir. L'aperçu change tout de suite. Enregistrer le conserve avec la fiche.</p>
+          <p className="note">Écrivez le message tel qu'il doit partir. Le lien reste en première ligne, pour que WhatsApp place la carte en grand au-dessus du texte. L'aperçu change tout de suite. Enregistrer le conserve avec la fiche.</p>
           <label className="field">Message
             <textarea
               rows={6}

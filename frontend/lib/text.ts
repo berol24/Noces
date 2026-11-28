@@ -96,7 +96,7 @@ export function messageUrl(slug: string) {
 
 export function shareMessage(data: WeddingConfig, url: string) {
   const custom = data.seo?.shareText?.trim() || "";
-  const body = custom || [
+  const written = custom || [
     `${coupleFullLine(data)} se marient`,
     "",
     data.invitation.trim() || "Nous avons la joie de vous inviter à célébrer notre mariage.",
@@ -105,7 +105,8 @@ export function shareMessage(data: WeddingConfig, url: string) {
     placeLine(data),
     familiesLine(data),
   ].join("\n");
-  return body.includes(url) ? body : `${body}\n\n${url}`;
+  const body = written.split(url).join("").replace(/\n{3,}/g, "\n\n").trim();
+  return body ? `${url}\n\n${body}` : url;
 }
 
 export function footerLine(data: WeddingConfig = wedding) {
