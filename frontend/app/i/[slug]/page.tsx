@@ -11,7 +11,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const place = [config.date.city, config.date.country].filter(Boolean).join(", ");
   const title = coupleLine(config);
   const description = [fullDate(config), place].filter(Boolean).join(" · ");
-  const image = `${publishedSite}/api/carte/${slug}?v=${encodeURIComponent(shareStamp(config))}`;
+  const stamp = shareStamp(config);
+  const image = stamp ? `${publishedSite}/api/carte/${slug}/${stamp}` : `${publishedSite}/api/carte/${slug}`;
+  const pageUrl = stamp ? `${publishedSite}/i/${slug}/d/${stamp}` : `${publishedSite}/i/${slug}`;
   return {
     title,
     description,
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       type: "website",
       siteName: "Noces",
       locale: "fr_FR",
-      url: `${publishedSite}/i/${slug}`,
+      url: pageUrl,
       images: [{ url: image, width: 1200, height: 630, type: "image/png", alt: title }],
     },
     twitter: {

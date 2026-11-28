@@ -19,6 +19,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const png = await shareCard(config);
   res.setHeader("Content-Type", "image/png");
   res.setHeader("Content-Length", String(png.length));
-  res.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
+  res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
   res.status(200).end(png);
 }

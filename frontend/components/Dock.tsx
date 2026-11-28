@@ -14,9 +14,9 @@ export function Dock() {
   const audio = useAudio();
   const [copied, setCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const slug = wedding.drive?.slug || pathname.match(/^\/i\/([^/]+)/)?.[1] || "";
 
   function shareLinks() {
-    const slug = wedding.drive?.slug || pathname.match(/^\/i\/([^/]+)/)?.[1] || "";
     const url = slug ? inviteUrl(slug, shareStamp(wedding)) : window.location.href;
     const title = shareTitle(wedding);
     const text = shareMessage(wedding, url);
@@ -52,7 +52,7 @@ export function Dock() {
         </div>
       ) : null}
       <div className="dock dock-right">
-        <IconButton label="Voir le faire-part" href={pathname.startsWith("/i/") ? `${pathname}/faire-part` : "/faire-part"}>
+        <IconButton label="Voir le faire-part" href={slug ? `/i/${slug}/faire-part` : "/faire-part"}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="6" y="3" width="12" height="18" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
             <path d="M9 8h6M9 12h6M9 16h4" fill="none" stroke="currentColor" strokeWidth="1.6" />

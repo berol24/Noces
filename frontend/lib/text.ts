@@ -87,7 +87,7 @@ export function shareStamp(data: WeddingConfig = wedding) {
 
 export function inviteUrl(slug: string, stamp = "") {
   const base = `${siteOrigin()}/i/${slug}`;
-  return stamp ? `${base}?v=${encodeURIComponent(stamp)}` : base;
+  return stamp ? `${base}/d/${encodeURIComponent(stamp)}` : base;
 }
 
 export function messageUrl(slug: string) {
