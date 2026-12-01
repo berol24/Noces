@@ -2757,6 +2757,14 @@ body:has(.setup-account) .legal-foot {
   text-transform: uppercase;
 }
 
+.field-count {
+  align-self: flex-end;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
 .field input,
 .field textarea,
 .field select {

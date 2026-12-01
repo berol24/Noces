@@ -3,12 +3,14 @@
 import { useWedding } from "@/components/wedding-context";
 import { SectionHeading } from "@/components/art";
 import { Reveal } from "@/components/Reveal";
+import { filledProgram } from "@/lib/filled";
 import { useLocale } from "@/lib/locale";
 
 export function Program() {
   const wedding = useWedding();
   const { t } = useLocale();
-  if (!wedding.program.enabled || wedding.program.items.length === 0) return null;
+  const items = filledProgram(wedding);
+  if (!wedding.program.enabled || items.length === 0) return null;
 
   return (
     <section>
@@ -16,7 +18,7 @@ export function Program() {
         <SectionHeading kicker={t("program")} title={wedding.program.subtitle} />
       </Reveal>
       <div className="timeline">
-        {wedding.program.items.map((item, index) => (
+        {items.map((item, index) => (
           <Reveal from={index % 2 ? "right" : "left"} key={`${item.time}-${item.title}`}>
             <div className={item.highlight ? "tl-item highlight" : "tl-item"}>
               <div className="tl-time">{item.time}</div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useWedding } from "@/components/wedding-context";
 import { api } from "@/lib/api";
+import { characterCount, GUEST_MESSAGE_MAX, GUEST_NAME_MAX } from "@/lib/guest-limits";
 import { useLocale } from "@/lib/locale";
 
 export function Guestbook() {
@@ -71,10 +72,12 @@ export function Guestbook() {
               <>
                 <p className="note">{t("bookText")}</p>
                 <label className="field">{t("name")}
-                  <input required value={name} onChange={(event) => setName(event.target.value)} />
+                  <input required maxLength={GUEST_NAME_MAX} value={name} onChange={(event) => setName(event.target.value.slice(0, GUEST_NAME_MAX))} />
+                  <span className="field-count">{characterCount(name.length, GUEST_NAME_MAX, lang)}</span>
                 </label>
                 <label className="field">{t("message")}
-                  <textarea required rows={4} value={message} onChange={(event) => setMessage(event.target.value)} />
+                  <textarea required rows={4} maxLength={GUEST_MESSAGE_MAX} value={message} onChange={(event) => setMessage(event.target.value.slice(0, GUEST_MESSAGE_MAX))} />
+                  <span className="field-count">{characterCount(message.length, GUEST_MESSAGE_MAX, lang)}</span>
                 </label>
                 {error ? <p className="warning">{error}</p> : null}
                 <button className="line-btn" type="submit" disabled={busy}>{t("send")}</button>

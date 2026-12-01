@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { WeddingConfig } from "@/wedding.config";
 import { PageLoader } from "@/components/Spinner";
 import { api } from "@/lib/api";
+import { characterCount, GUEST_MESSAGE_MAX, GUEST_NAME_MAX } from "@/lib/guest-limits";
 import { coupleLine } from "@/lib/text";
 import { applyColors, paletteOf } from "@/lib/theme";
 
@@ -64,10 +65,12 @@ export function GuestNotePage({ slug, initial }: { slug: string; initial: Weddin
         <form className="guest-form" onSubmit={(event) => void send(event)}>
           <p className="note">Écrivez un souhait, un souvenir ou une pensée. Les mariés le liront avec beaucoup de joie.</p>
           <label className="field">Votre nom
-            <input required value={name} onChange={(event) => setName(event.target.value)} />
+            <input required maxLength={GUEST_NAME_MAX} value={name} onChange={(event) => setName(event.target.value.slice(0, GUEST_NAME_MAX))} />
+            <span className="field-count">{characterCount(name.length, GUEST_NAME_MAX)}</span>
           </label>
           <label className="field">Votre message
-            <textarea required rows={5} value={message} onChange={(event) => setMessage(event.target.value)} />
+            <textarea required rows={5} maxLength={GUEST_MESSAGE_MAX} value={message} onChange={(event) => setMessage(event.target.value.slice(0, GUEST_MESSAGE_MAX))} />
+            <span className="field-count">{characterCount(message.length, GUEST_MESSAGE_MAX)}</span>
           </label>
           {error ? <p className="warning">{error}</p> : null}
           <button className="line-btn save-block is-dirty" type="submit" disabled={busy}>{busy ? "Envoi" : "Envoyer"}</button>

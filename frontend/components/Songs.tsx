@@ -5,7 +5,7 @@ import { useWedding } from "@/components/wedding-context";
 import { SectionHeading } from "@/components/art";
 import { useAudio } from "@/components/audio";
 import { Reveal } from "@/components/Reveal";
-import { useLocale } from "@/lib/locale";
+import { filledSongs } from "@/lib/filled";
 
 function clock(value: number) {
   if (!Number.isFinite(value) || value < 0) return "0:00";
@@ -16,7 +16,7 @@ function clock(value: number) {
 
 export function Songs() {
   const wedding = useWedding();
-  const songs = wedding.music.songs;
+  const songs = filledSongs(wedding);
   const [index, setIndex] = useState(0);
   const audio = useAudio();
   if (songs.length === 0) return null;
@@ -72,9 +72,7 @@ export function Songs() {
               <span>{audio.activeSrc === active.src ? clock(audio.songDuration) : "0:00"}</span>
             </div>
           </div>
-        ) : (
-          <p className="note">Ajoutez le fichier dans public/music, puis son chemin dans la configuration.</p>
-        )}
+        ) : null}
       </Reveal>
     </section>
   );

@@ -3,6 +3,7 @@
 import { useWedding } from "@/components/wedding-context";
 import { SectionHeading } from "@/components/art";
 import { Reveal } from "@/components/Reveal";
+import { filledCeremonies } from "@/lib/filled";
 import { ceremonyQuery, fullDate, mapUrl, placeLine } from "@/lib/text";
 import { useLocale } from "@/lib/locale";
 
@@ -37,6 +38,7 @@ export function Day() {
   const { t } = useLocale();
   const links = wedding.church.links.filter((link) => link.href && !/facebook/i.test(`${link.label} ${link.href}`));
   const showChurch = wedding.church.enabled && links.length > 0;
+  const ceremonies = filledCeremonies(wedding);
 
   return (
     <section>
@@ -46,7 +48,7 @@ export function Day() {
       <Reveal from="right">
         <p className="families">{placeLine(wedding)}</p>
       </Reveal>
-      {wedding.ceremonies.map((ceremony, index) => {
+      {ceremonies.map((ceremony, index) => {
         const query = ceremonyQuery(ceremony, wedding);
         return (
           <Reveal from={index % 2 ? "right" : "left"} key={`${ceremony.title}-${ceremony.time}`}>

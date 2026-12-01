@@ -16,7 +16,7 @@ export function Closing() {
 
   return (
     <>
-      {wedding.gifts.enabled ? (
+      {wedding.gifts.enabled && (wedding.gifts.text.trim() || wedding.gifts.footnote.trim()) ? (
         <section>
           <Reveal from="right">
             <SectionHeading kicker={t("gifts")} title={wedding.gifts.subtitle} />

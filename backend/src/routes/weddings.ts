@@ -103,11 +103,21 @@ weddingRouter.post("/public/:slug/notes", async (req, res) => {
     .object({
       kind: z.enum(["book", "meal"]),
       name: z.string().trim().min(1).max(80),
-      message: z.string().trim().max(800).optional(),
+      message: z.string().trim().max(4000).optional(),
       menu: z.string().trim().max(80).optional(),
     })
     .safeParse(req.body);
   if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const field = issue?.path[0];
+    if (issue?.code === "too_big" && field === "message") {
+      res.status(400).json({ error: "Le message est trop long." });
+      return;
+    }
+    if (issue?.code === "too_big" && field === "name") {
+      res.status(400).json({ error: "Le nom est trop long." });
+      return;
+    }
     res.status(400).json({ error: "Indiquez votre nom, et un message ou un menu." });
     return;
   }

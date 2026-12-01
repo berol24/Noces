@@ -3,6 +3,7 @@
 import { useWedding } from "@/components/wedding-context";
 import { SectionHeading } from "@/components/art";
 import { Reveal } from "@/components/Reveal";
+import { filledPassages } from "@/lib/filled";
 import { focusStyle } from "@/lib/photo";
 import { personName } from "@/lib/text";
 import { useLocale } from "@/lib/locale";
@@ -10,8 +11,11 @@ import { useLocale } from "@/lib/locale";
 export function Story() {
   const wedding = useWedding();
   const { t } = useLocale();
-  const invitation = wedding.invitation || wedding.invitationPhoto;
-  if (!wedding.story.enabled && !wedding.verse.enabled && !invitation) return null;
+  const invitation = wedding.invitation.trim() || wedding.invitationPhoto;
+  const passages = filledPassages(wedding);
+  const showStory = wedding.story.enabled && (passages.length > 0 || Boolean(wedding.story.closing.trim()));
+  const showVerse = wedding.verse.enabled && Boolean(wedding.verse.text.trim() || wedding.verse.photo);
+  if (!showStory && !showVerse && !invitation) return null;
 
   return (
     <section>
@@ -23,16 +27,16 @@ export function Story() {
                 <img src={wedding.invitationPhoto} alt="" style={focusStyle(wedding.invitationPhotoFocus)} />
               </span>
             ) : null}
-            {wedding.invitation ? <p className="prose">{wedding.invitation}</p> : null}
+            {wedding.invitation.trim() ? <p className="prose">{wedding.invitation}</p> : null}
           </article>
         </Reveal>
       ) : null}
-      {wedding.story.enabled ? (
+      {showStory ? (
         <>
           <Reveal>
             <SectionHeading kicker={t("story")} />
           </Reveal>
-          {wedding.story.passages.map((passage, index) => (
+          {passages.map((passage, index) => (
             <Reveal from={index % 2 ? "right" : "left"} key={`${passage.speaker}-${index}`}>
               <article className={passage.photo ? `text-row${index % 2 ? " flip" : ""}` : undefined}>
                 {passage.photo ? (
@@ -55,7 +59,7 @@ export function Story() {
           ) : null}
         </>
       ) : null}
-      {wedding.verse.enabled && (wedding.verse.text || wedding.verse.photo) ? (
+      {showVerse ? (
         <Reveal from="left">
           <figure className={wedding.verse.photo ? "verse verse-split" : "verse"}>
             {wedding.verse.photo ? (

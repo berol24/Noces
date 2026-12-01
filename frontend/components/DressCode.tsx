@@ -4,12 +4,14 @@ import { useWedding } from "@/components/wedding-context";
 import { SectionHeading } from "@/components/art";
 import { Reveal } from "@/components/Reveal";
 
+import { filledDressColors } from "@/lib/filled";
 import { useLocale } from "@/lib/locale";
 
 export function DressCode() {
   const wedding = useWedding();
   const { t } = useLocale();
-  if (!wedding.dressCode.enabled) return null;
+  const colors = filledDressColors(wedding);
+  if (!wedding.dressCode.enabled || (!wedding.dressCode.text.trim() && colors.length === 0)) return null;
   const dress = wedding.dressCode;
 
   return (
@@ -18,7 +20,7 @@ export function DressCode() {
         <SectionHeading kicker={t("dress")} title={dress.subtitle} />
       </Reveal>
       <div className="swatches">
-        {dress.colors.map((color, index) => (
+        {colors.map((color, index) => (
           <Reveal from={index % 2 ? "right" : "left"} delay={index * 90} key={color.name}>
             <div className="swatch">
               <b style={{ background: color.hex }} />
