@@ -34,6 +34,15 @@ export function Guestbook() {
       ? `Merci. Votre mot est arrivé jusqu’à ${names}, qui ${couple.length > 1 ? "le liront" : "le lira"} avec beaucoup de joie.`
       : `Thank you. Your note has reached ${names}, who will read it with great joy.`;
 
+  function closeBook() {
+    setOpen(false);
+    if (!sent) return;
+    setSent(false);
+    setName("");
+    setMessage("");
+    setError("");
+  }
+
   async function send(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -57,14 +66,14 @@ export function Guestbook() {
         {t("book")}
       </button>
       {open ? (
-        <div className="save-popup" onClick={() => setOpen(false)}>
+        <div className="save-popup" onClick={closeBook}>
           <form className="guest-form" onClick={(event) => event.stopPropagation()} onSubmit={(event) => void send(event)}>
-            <button className="profile-close" type="button" aria-label={t("close")} onClick={() => setOpen(false)}>×</button>
+            <button className="profile-close" type="button" aria-label={t("close")} onClick={closeBook}>×</button>
             <p className="kicker">{t("book")}</p>
             {sent ? (
               <>
                 <p className="guest-thanks">{thanks}</p>
-                <button className="line-btn save-block is-dirty" type="button" onClick={() => setOpen(false)}>
+                <button className="line-btn save-block is-dirty" type="button" onClick={closeBook}>
                   {lang === "fr" ? "Voir l'invitation" : "See the invitation"}
                 </button>
               </>
