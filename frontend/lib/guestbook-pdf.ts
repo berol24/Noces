@@ -309,11 +309,78 @@ export async function downloadGuestbook(
     if (index < messages.length - 1 && y < height - 22) {
       rule(pdf, width / 2 - 12, y - 6, 24, gold);
     }
-    report(70 + ((index + 1) / messages.length) * 24);
+    report(70 + ((index + 1) / messages.length) * 22);
   });
 
+  report(94);
+  pdf.addPage();
+  paint(pdf, dark);
+  pdf.rect(0, 0, width, height, "F");
+  pdf.setDrawColor(...rgb(gold));
+  pdf.setLineWidth(0.45);
+  pdf.rect(8, 8, width - 16, height - 16);
+  pdf.setLineWidth(0.18);
+  pdf.rect(13, 13, width - 26, height - 26);
+
+  const center = width / 2;
+  const ornament = (cy: number, size: number) => {
+    pdf.setDrawColor(...rgb(gold));
+    pdf.setLineWidth(0.3);
+    pdf.line(center, cy - size, center + size, cy);
+    pdf.line(center + size, cy, center, cy + size);
+    pdf.line(center, cy + size, center - size, cy);
+    pdf.line(center - size, cy, center, cy - size);
+  };
+
+  ornament(48, 3.2);
+  write(pdf, gold);
+  pdf.setFont("times", "normal");
+  pdf.setFontSize(11);
+  pdf.text("M E R C I", center, 64, { align: "center" });
+
+  write(pdf, "#f7f1e8");
+  pdf.setFont("times", "italic");
+  pdf.setFontSize(22);
+  const farewell = pdf.splitTextToSize(sanitize(names), width - 40);
+  pdf.text(farewell, center, 80, { align: "center" });
+  let cursor = 80 + farewell.length * 9 + 2;
+  rule(pdf, center - 16, cursor, 32, gold);
+  cursor += 14;
+  write(pdf, "#f7f1e8");
+  pdf.setFont("times", "italic");
+  pdf.setFontSize(13);
+  sanitize("Pour votre présence,\nvos mots et votre joie.\nCe livre les garde,\npour les relire longtemps.")
+    .split("\n")
+    .forEach((line) => {
+      pdf.text(line, center, cursor, { align: "center" });
+      cursor += 7.4;
+    });
+  cursor += 8;
+  write(pdf, gold);
+  pdf.setFont("times", "normal");
+  pdf.setFontSize(10);
+  if (when) {
+    pdf.text(sanitize(when), center, cursor, { align: "center" });
+    cursor += 6;
+  }
+  if (place) pdf.text(sanitize(place), center, cursor, { align: "center" });
+
+  if (named.length) {
+    let dot = center - ((named.length - 1) * 9) / 2;
+    named.forEach((ink) => {
+      paint(pdf, ink.hex);
+      pdf.circle(dot, height - 46, 1.7, "F");
+      dot += 9;
+    });
+  }
+  ornament(height - 36, 2.2);
+  write(pdf, gold);
+  pdf.setFont("times", "italic");
+  pdf.setFontSize(12);
+  pdf.text("Fin", center, height - 26, { align: "center" });
+
   const total = pdf.getNumberOfPages();
-  for (let leaf = 2; leaf <= total; leaf += 1) {
+  for (let leaf = 2; leaf < total; leaf += 1) {
     pdf.setPage(leaf);
     write(pdf, "#8a7d6e");
     pdf.setFont("times", "italic");

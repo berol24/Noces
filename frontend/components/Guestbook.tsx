@@ -16,9 +16,26 @@ export function Guestbook() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+  const [nudgeDismissed, setNudgeDismissed] = useState(false);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("livre") === "1") setOpen(true);
+  }, []);
+
+  useEffect(() => {
+    const watchEnd = () => {
+      const root = document.documentElement;
+      const remaining = root.scrollHeight - window.scrollY - window.innerHeight;
+      setAtEnd(remaining < 120);
+    };
+    watchEnd();
+    window.addEventListener("scroll", watchEnd, { passive: true });
+    window.addEventListener("resize", watchEnd);
+    return () => {
+      window.removeEventListener("scroll", watchEnd);
+      window.removeEventListener("resize", watchEnd);
+    };
   }, []);
 
   if (!slug) return null;
@@ -62,6 +79,14 @@ export function Guestbook() {
 
   return (
     <>
+      {atEnd && !open && !nudgeDismissed ? (
+        <aside className="guest-nudge" role="note">
+          <button className="profile-close" type="button" aria-label={t("close")} onClick={() => setNudgeDismissed(true)}>×</button>
+          <p className="kicker">{t("nudgeTitle")}</p>
+          <p>{t("nudgeText")}</p>
+          <span className="guest-nudge-arrow" aria-hidden="true">↓</span>
+        </aside>
+      ) : null}
       <button className="guest-book-btn" type="button" onClick={() => setOpen(true)}>
         {t("book")}
       </button>

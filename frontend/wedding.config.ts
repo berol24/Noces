@@ -61,6 +61,13 @@ export type DressColor = {
   hex: string;
 };
 
+export type EntranceColors = {
+  background: string;
+  text: string;
+  accent: string;
+  curtain: string;
+};
+
 export type SocialLink = {
   label: string;
   href: string;
@@ -103,6 +110,8 @@ export type WeddingConfig = {
     /** Photo de l'écran d'arrivée. Vide : le monogramme reste seul. */
     photo?: string;
     photoFocus?: string;
+    /** Couleurs de l'écran d'accueil, indépendantes de la palette du site. */
+    colors?: EntranceColors;
   };
   invitation: string;
   /** Photo affichée avec la phrase du faire-part. */

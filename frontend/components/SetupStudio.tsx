@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DesignId, WeddingConfig } from "@/wedding.config";
+import type { DesignId, EntranceColors, WeddingConfig } from "@/wedding.config";
 import { wedding } from "@/wedding.config";
 import { API, api, clearToken, driveFileUrl, ensureAccess, getToken, logoutSession, setSession, uploadFiles } from "@/lib/api";
 import { ButtonSpinner, PageLoader } from "@/components/Spinner";
@@ -17,6 +17,24 @@ type Mode = "register" | "login" | "forgot";
 
 const hours = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, "0"));
 const minutes = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, "0"));
+
+function hex6(value: string) {
+  const raw = value.trim();
+  if (/^#[0-9a-f]{6}$/i.test(raw)) return raw.toLowerCase();
+  if (/^#[0-9a-f]{3}$/i.test(raw)) return `#${raw.slice(1).split("").map((item) => item + item).join("")}`.toLowerCase();
+  return "#000000";
+}
+
+function entrancePalette(draft: WeddingConfig): EntranceColors {
+  const palette = paletteOf(draft);
+  const colors = draft.entrance.colors;
+  return {
+    background: hex6(colors?.background || palette.background),
+    text: hex6(colors?.text || palette.text),
+    accent: hex6(colors?.accent || palette.accent),
+    curtain: hex6(colors?.curtain || palette.leaf),
+  };
+}
 
 function TimeField({ value, onChange, allowEmpty = false }: { value: string; onChange: (value: string) => void; allowEmpty?: boolean }) {
   const parsed = asTime(value);
@@ -477,6 +495,13 @@ export function SetupStudio() {
     applyColors(colors);
   }
 
+  function paintEntrance(patch: Partial<EntranceColors>) {
+    setDraft({
+      ...draft,
+      entrance: { ...draft.entrance, colors: { ...entrancePalette(draft), ...patch } },
+    });
+  }
+
   function paintCustom(patch: Partial<WeddingConfig["colors"]>) {
     const colors = customPalette(
       patch.background || draft.colors.background,
@@ -646,8 +671,8 @@ export function SetupStudio() {
     ),
     places: changed(draft.ceremonies, savedDraft?.ceremonies),
     entrance: changed(
-      { photo: draft.entrance.photo, focus: draft.entrance.photoFocus },
-      savedDraft && { photo: savedDraft.entrance.photo, focus: savedDraft.entrance.photoFocus },
+      { photo: draft.entrance.photo, focus: draft.entrance.photoFocus, colors: draft.entrance.colors || null },
+      savedDraft && { photo: savedDraft.entrance.photo, focus: savedDraft.entrance.photoFocus, colors: savedDraft.entrance.colors || null },
     ),
     texts: changed(
       { invitation: draft.invitation, photo: draft.invitationPhoto, focus: draft.invitationPhotoFocus, passages: draft.story.passages, verse: draft.verse },
@@ -959,8 +984,23 @@ export function SetupStudio() {
           </button>
           <BlockSave on={dirty.places} />
 
-          <h2>Photo d'arrivée</h2>
-          <p className="note">Elle apparaît sur le premier écran, avant d'entrer dans la cérémonie. Vous pouvez la remplacer.</p>
+          <h2>Page d'accueil</h2>
+          <p className="note">Ces couleurs ne changent que le premier écran. Le reste de l'invitation garde les couleurs du site.</p>
+          <div className="color-picks quad">
+            <label className="field">Fond
+              <input type="color" value={entrancePalette(draft).background} onChange={(event) => paintEntrance({ background: event.target.value })} />
+            </label>
+            <label className="field">Texte
+              <input type="color" value={entrancePalette(draft).text} onChange={(event) => paintEntrance({ text: event.target.value })} />
+            </label>
+            <label className="field">Accent
+              <input type="color" value={entrancePalette(draft).accent} onChange={(event) => paintEntrance({ accent: event.target.value })} />
+            </label>
+            <label className="field">Rideaux
+              <input type="color" value={entrancePalette(draft).curtain} onChange={(event) => paintEntrance({ curtain: event.target.value })} />
+            </label>
+          </div>
+          <p className="note">La photo apparaît sur ce premier écran, avant d'entrer dans la cérémonie. Vous pouvez la remplacer.</p>
           <FilePick
             label="Photo d'arrivée"
             onPick={(files) => { void uploadOne("entrance", files?.[0], (url) => setDraft((current) => ({ ...current, entrance: { ...current.entrance, photo: url } }))); }}

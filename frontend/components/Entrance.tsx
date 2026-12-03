@@ -1,13 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useWedding } from "@/components/wedding-context";
 import { DiamondRule, Leaves, Monogram, Rings } from "@/components/art";
 import { useAudio } from "@/components/audio";
 import { focusStyle } from "@/lib/photo";
 import { familiesLine } from "@/lib/text";
+import { mixHex } from "@/lib/theme";
 import { OwnWedding } from "@/components/OwnWedding";
-import { useLocale } from "@/lib/locale";
+import type { EntranceColors } from "@/wedding.config";
+
+function entranceStyle(colors?: EntranceColors): CSSProperties | undefined {
+  if (!colors) return undefined;
+  return {
+    "--bg": colors.background,
+    "--ink": colors.text,
+    "--muted": mixHex(colors.text, colors.background, 0.45),
+    "--accent": colors.accent,
+    "--accent-deep": mixHex(colors.curtain, "#000000", 0.28),
+    "--leaf": colors.curtain,
+    "--flower": mixHex(colors.accent, colors.text, 0.25),
+    "--line": mixHex(colors.accent, colors.background, 0.55),
+  } as CSSProperties;
+}
 
 export function Entrance({
   onEnter,
@@ -33,7 +48,7 @@ export function Entrance({
   }
 
   return (
-    <div className={`entrance${closing ? " is-closing" : ""}`}>
+    <div className={`entrance${closing ? " is-closing" : ""}`} style={entranceStyle(wedding.entrance.colors)}>
       <div className="curtain curtain-left" aria-hidden="true" />
       <div className="curtain curtain-right" aria-hidden="true" />
       <Leaves />

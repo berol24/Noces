@@ -582,6 +582,38 @@ body:has(.spin-page) .legal-foot {
   cursor: pointer;
 }
 
+.guest-nudge {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  width: min(280px, calc(100% - 36px));
+  transform: translateX(-50%);
+  padding: 16px 28px 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 94%, white);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+.guest-nudge .kicker { margin: 0; }
+
+.guest-nudge p:last-of-type {
+  margin: 8px 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.guest-nudge-arrow {
+  display: block;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 18px;
+  animation: bob 1.4s ease-in-out infinite;
+}
+
 .save-popup > .guest-form {
   position: relative;
   width: min(420px, 100%);
@@ -1428,6 +1460,11 @@ body:has(.entrance:not(.is-closing)) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
+}
+
+.color-picks.quad {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
 }
 
 .color-picks input[type="color"] {
@@ -2376,7 +2413,8 @@ body:has(.entrance:not(.is-closing)) {
   .diamond,
   .arch img,
   .hero-in .hint,
-  .entrance .arrow { animation: none; }
+  .entrance .arrow,
+  .guest-nudge-arrow { animation: none; }
   .entrance,
   .curtain,
   .entrance.is-closing .entrance-inner,
