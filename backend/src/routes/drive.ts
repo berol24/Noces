@@ -102,12 +102,20 @@ function googleMessage(error: unknown) {
   return "Google Drive a refusé l'opération.";
 }
 
+const droppedDrive = new Set<string>();
+
 async function forgetExpiredToken(userId: unknown, error: unknown) {
-  if (!userId || !googleExpired(error)) return;
+  if (!userId || !googleExpired(error)) return false;
+  const key = String(userId);
+  if (droppedDrive.has(key)) return true;
+  droppedDrive.add(key);
+  console.error("Connexion Google Drive refusée. Reconnectez le compte dans la fiche.");
   await User.updateOne({ _id: userId }, { googleRefreshToken: "" });
+  return true;
 }
 
 async function ownerToken(userId: unknown) {
+  if (userId && droppedDrive.has(String(userId))) return "";
   const user = await User.findById(userId).select("+googleRefreshToken");
   return user?.googleRefreshToken || "";
 }
@@ -155,31 +163,51 @@ export async function folderLinkFor(wedding: DriveWedding) {
   return url;
 }
 
-async function dropMissingGuestPhotos(wedding: DriveWedding, refreshToken: string) {
-  const folderId = wedding.driveFolderId;
-  if (!folderId) return;
-  const drive = driveFor(refreshToken);
-  const live = new Set<string>();
+function isAlbumImage(mimeType: string | null | undefined) {
+  const mime = String(mimeType || "").toLowerCase();
+  return mime.startsWith("image/") && mime !== "image/svg+xml";
+}
+
+async function filesInFolder(drive: ReturnType<typeof driveFor>, folderId: string, trashed: boolean) {
+  const files: { id: string; name: string; mimeType: string }[] = [];
   let pageToken: string | undefined;
+  const parent = folderId.replace(/'/g, "");
   do {
     const listed = await drive.files.list({
-      q: `'${folderId.replace(/'/g, "")}' in parents and trashed = false`,
-      fields: "nextPageToken, files(id)",
+      q: `'${parent}' in parents and trashed = ${trashed}`,
+      fields: "nextPageToken, files(id, name, mimeType)",
       pageSize: 100,
       pageToken,
       spaces: "drive",
     });
     for (const file of listed.data.files || []) {
-      if (file.id) live.add(file.id);
+      if (!file.id || !isAlbumImage(file.mimeType)) continue;
+      files.push({ id: file.id, name: file.name || "photo", mimeType: file.mimeType || "image/jpeg" });
     }
     pageToken = listed.data.nextPageToken || undefined;
   } while (pageToken);
+  return files;
+}
 
+async function syncAlbumPhotos(wedding: DriveWedding, refreshToken: string) {
+  const folderId = wedding.driveFolderId;
+  if (!folderId) return [];
+  const drive = driveFor(refreshToken);
+  const found = await filesInFolder(drive, folderId, false);
   const current = wedding.driveFiles || [];
-  const kept = current.filter((file) => !file.guest || live.has(file.id));
-  if (kept.length === current.length) return;
-  wedding.driveFiles = kept;
-  await wedding.save();
+  const known = new Set(current.map((file) => file.id));
+  let changed = false;
+  for (const file of found) {
+    if (known.has(file.id)) continue;
+    current.push({ ...file, guest: true });
+    known.add(file.id);
+    changed = true;
+  }
+  if (changed) {
+    wedding.driveFiles = current;
+    await wedding.save();
+  }
+  return found.map((file) => ({ id: file.id, name: file.name }));
 }
 
 async function storePhotos(wedding: DriveWedding, refreshToken: string, files: Express.Multer.File[], guest = false) {
@@ -277,11 +305,13 @@ driveRouter.get("/callback", async (req, res) => {
       fail("Google n'a pas renvoyé d'autorisation durable. Réessayez.", back);
       return;
     }
+    droppedDrive.delete(String(payload.sub));
     await User.updateOne({ _id: payload.sub }, { googleRefreshToken: tokens.refresh_token });
     const wedding = await Wedding.findOne({ userId: payload.sub });
     if (wedding) {
       try {
         await folderLinkFor(wedding);
+        await syncAlbumPhotos(wedding, tokens.refresh_token);
       } catch (error) {
         console.error(error instanceof Error ? error.message : error);
       }
@@ -303,8 +333,7 @@ driveRouter.get("/me/link", requireAuth, async (req: AuthRequest, res) => {
     const url = await folderLinkFor(wedding);
     res.json({ url });
   } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    await forgetExpiredToken(req.userId, error);
+    if (!(await forgetExpiredToken(req.userId, error))) console.error(error instanceof Error ? error.message : error);
     res.status(502).json({ error: googleMessage(error) });
   }
 });
@@ -316,18 +345,17 @@ driveRouter.get("/public/:slug/photos", async (req, res) => {
     return;
   }
   const token = await ownerToken(wedding.userId);
+  let photos: { id: string; name: string }[] = [];
+  let ready = false;
   if (token) {
     try {
-      await dropMissingGuestPhotos(wedding, token);
+      photos = await syncAlbumPhotos(wedding, token);
+      ready = true;
     } catch (error) {
-      console.error(error instanceof Error ? error.message : error);
+      if (!(await forgetExpiredToken(wedding.userId, error))) console.error(error instanceof Error ? error.message : error);
     }
   }
-  const photos = (wedding.driveFiles || []).filter((file) => file.guest && String(file.mimeType || "").startsWith("image/"));
-  res.json({
-    ready: Boolean(token),
-    photos: photos.map((file) => ({ id: file.id, name: file.name })),
-  });
+  res.json({ ready, photos });
 });
 
 driveRouter.get("/public/:slug", async (req, res) => {
@@ -359,8 +387,7 @@ driveRouter.post("/me", requireAuth, acceptPhotos, async (req: AuthRequest, res)
     const photos = await storePhotos(wedding, token, files);
     res.json({ photos });
   } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    await forgetExpiredToken(req.userId, error);
+    if (!(await forgetExpiredToken(req.userId, error))) console.error(error instanceof Error ? error.message : error);
     res.status(502).json({ error: googleMessage(error) });
   }
 });
@@ -389,8 +416,7 @@ driveRouter.post("/public/:slug", acceptPhotos, async (req, res) => {
     const photos = await storePhotos(wedding, token, files, true);
     res.json({ photos });
   } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    await forgetExpiredToken(wedding.userId, error);
+    if (!(await forgetExpiredToken(wedding.userId, error))) console.error(error instanceof Error ? error.message : error);
     res.status(502).json({ error: googleMessage(error) });
   }
 });
@@ -418,7 +444,7 @@ driveRouter.get("/files/:id", async (req, res) => {
     });
     media.data.pipe(res);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
+    if (!(await forgetExpiredToken(wedding.userId, error))) console.error(error instanceof Error ? error.message : error);
     res.status(502).json({ error: "Photo inaccessible" });
   }
 });

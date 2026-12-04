@@ -688,7 +688,6 @@ export function SetupStudio() {
       { hero: draft.photos.hero, gallery: draft.photos.gallery },
       savedDraft && { hero: savedDraft.photos.hero, gallery: savedDraft.photos.gallery },
     ),
-    album: changed(draft.guestAlbum.href, savedDraft?.guestAlbum.href),
     meals: changed(draft.meals || null, savedDraft?.meals || null),
     gifts: changed(draft.gifts.text, savedDraft?.gifts.text),
     music: changed(draft.music.background, savedDraft?.music.background),
@@ -892,7 +891,7 @@ export function SetupStudio() {
 
           <h2>Google Drive</h2>
           <p className="note">
-            Reliez votre Google Drive pour les photos et la musique du site (photo d'arrivée, galerie, textes). L'album des invités, lui, est un album Google Photos partagé, plus bas.
+            Reliez votre Google Drive pour les photos et la musique du site (photo d'arrivée, galerie, textes) et pour l'album où les invités ajoutent leurs photos.
           </p>
           <div className="action-row">
             <button className="line-btn" type="button" onClick={() => void connectDrive()} disabled={busy}>
@@ -1208,25 +1207,6 @@ export function SetupStudio() {
           ) : null)}
           {!driveConnected || !slug ? <p className="note">Connectez Google Drive et enregistrez la fiche avant d'envoyer les photos du site.</p> : null}
           <BlockSave on={dirty.photos} />
-
-          <h2>Album Google Photos des invités</h2>
-          <p className="note">
-            Comme sur l'invitation de Jessica et Magloire : les invités ouvrent l'album, voient les photos déjà là, et cliquent sur « Add photos ». Dans Google Photos : Nouvel album → Partager → Créer un lien → autoriser les autres à ajouter des photos. Collez ensuite le lien photos.app.goo.gl.
-          </p>
-          <label className="field">Lien de l'album partagé
-            <input
-              type="url"
-              placeholder="https://photos.app.goo.gl/…"
-              value={draft.guestAlbum.href}
-              onChange={(event) => setDraft({ ...draft, guestAlbum: { ...draft.guestAlbum, href: event.target.value, enabled: true } })}
-            />
-          </label>
-          {draft.guestAlbum.href ? (
-            <p className="note">
-              Aperçu : <a href={draft.guestAlbum.href} target="_blank" rel="noreferrer">ouvrir l'album</a>
-            </p>
-          ) : null}
-          <BlockSave on={dirty.album} />
 
           <h2>Repas</h2>
           <p className="note">Ajoutez une catégorie, par exemple entrée, plat de résistance ou dessert, puis le détail (salade, …). S'il n'y a aucune catégorie, cette partie n'apparaît pas.</p>

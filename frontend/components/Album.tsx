@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { WeddingConfig } from "@/wedding.config";
 import { Rings } from "@/components/art";
 import { PageLoader } from "@/components/Spinner";
@@ -87,6 +87,8 @@ export function Album({ slug }: { slug: string }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [showBottomActions, setShowBottomActions] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const chosen = useMemo(() => new Set(selected), [selected]);
 
@@ -105,6 +107,22 @@ export function Album({ slug }: { slug: string }) {
   useEffect(() => {
     load().catch((cause) => setError(cause instanceof Error ? cause.message : "Album introuvable"));
   }, [slug]);
+
+  useEffect(() => {
+    const node = contentRef.current;
+    if (!node) return;
+    const measure = () => {
+      setShowBottomActions(node.getBoundingClientRect().bottom >= window.innerHeight - 1);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [wedding, photos.length, ready, notice, error]);
 
   const readyDrafts = drafts.filter((item) => item.file && !item.error);
 
@@ -189,35 +207,8 @@ export function Album({ slug }: { slug: string }) {
 
   if (!wedding) return error ? <p className="setup">{error}</p> : <PageLoader />;
 
-  return (
-    <main className="album">
-      <p className="kicker"><a href={`/i/${slug}`}>Retour à l'invitation</a></p>
-      <Rings />
-      <h1 className="names">{coupleLine(wedding)}</h1>
-      <p className="families">Album du mariage</p>
-      {notice ? <p className="note">{notice}</p> : null}
-      {error ? <p className="warning">{error}</p> : null}
-      {!ready ? <p className="prose">Le couple n'a pas encore relié son album. Les photos pourront être ajoutées dès que c'est fait.</p> : null}
-
-      {photos.length === 0 ? (
-        <p className="prose">Aucune photo pour le moment. Ajoutez les vôtres.</p>
-      ) : (
-        <div className="album-grid">
-          {photos.map((photo) => (
-            <button
-              key={photo.id}
-              type="button"
-              className={chosen.has(photo.id) ? "album-card on" : "album-card"}
-              onClick={() => toggle(photo.id)}
-              aria-pressed={chosen.has(photo.id)}
-            >
-              <img src={driveFileUrl(photo.id)} alt={photo.name} />
-              <span>{chosen.has(photo.id) ? "Sélectionnée" : "Choisir"}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
+  function photoActions() {
+    return (
       <div className="album-bar">
         <label className="line-btn">
           Ajouter des photos
@@ -227,6 +218,41 @@ export function Album({ slug }: { slug: string }) {
           Télécharger {selected.length ? `(${selected.length})` : ""}
         </button>
       </div>
+    );
+  }
+
+  return (
+    <main className="album">
+      <div ref={contentRef}>
+        <p className="kicker"><a href={`/i/${slug}`}>Retour à l'invitation</a></p>
+        <Rings />
+        <h1 className="names">{coupleLine(wedding)}</h1>
+        <p className="families">Album du mariage</p>
+        {notice ? <p className="note">{notice}</p> : null}
+        {error ? <p className="warning">{error}</p> : null}
+        {!ready ? <p className="prose">Le couple n'a pas encore relié son album. Les photos pourront être ajoutées dès que c'est fait.</p> : null}
+
+        {photoActions()}
+
+        {photos.length > 0 ? (
+          <div className="album-grid">
+            {photos.map((photo) => (
+              <button
+                key={photo.id}
+                type="button"
+                className={chosen.has(photo.id) ? "album-card on" : "album-card"}
+                onClick={() => toggle(photo.id)}
+                aria-pressed={chosen.has(photo.id)}
+              >
+                <img src={driveFileUrl(photo.id)} alt={photo.name} />
+                <span>{chosen.has(photo.id) ? "Sélectionnée" : "Choisir"}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      {showBottomActions ? photoActions() : null}
 
       {drafts.length ? (
         <div className="save-popup" role="dialog" aria-modal="true" aria-label="Photos à ajouter">
