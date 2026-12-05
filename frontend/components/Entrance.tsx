@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { useWedding } from "@/components/wedding-context";
-import { DiamondRule, Leaves, Monogram, Rings } from "@/components/art";
+import { DiamondRule, Flower, Leaves, Monogram, Rings } from "@/components/art";
 import { useAudio } from "@/components/audio";
 import { focusStyle } from "@/lib/photo";
 import { familiesLine } from "@/lib/text";
@@ -53,9 +53,13 @@ export function Entrance({
       <div className="curtain curtain-right" aria-hidden="true" />
       <Leaves />
       <div className="entrance-inner">
+        <Flower className="entrance-corner c1" />
+        <Flower className="entrance-corner c2" />
+        <Flower className="entrance-corner c3" />
+        <Flower className="entrance-corner c4" />
         <Rings />
         <p className="kicker">{wedding.entrance.kicker}</p>
-        <Monogram top={monogram.top} bottom={monogram.bottom} />
+        <Monogram top={monogram.top} bottom={monogram.bottom} size={132} />
         <h1 className="names">
           <span>{first.firstName}</span>
           <em>&</em>
